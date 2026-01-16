@@ -1,0 +1,13 @@
+# Override: Add metrics export to OpenSearch via Data Prepper
+# Merge with main config using OTEL_COLLECTOR_CONFIG_EXTRAS
+
+exporters:
+  otlp/opensearch-metrics:
+    endpoint: "data-prepper:21892"
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    metrics:
+      exporters: [otlphttp/prometheus, debug, otlp/opensearch-metrics]

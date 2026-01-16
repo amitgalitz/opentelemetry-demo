@@ -1014,6 +1014,7 @@ services:
     ports:
       - ${DP_OTEL_TRACE_SOURCE_PORT}
       - ${DP_OTEL_LOGS_SOURCE_PORT}
+      - ${DP_OTEL_METRICS_SOURCE_PORT}
     logging: *logging
     depends_on:
       opensearch:

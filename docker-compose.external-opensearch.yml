@@ -1,0 +1,46 @@
+# Docker Compose override to use EXTERNAL OpenSearch (your backend)
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.external-opensearch.yml up
+
+services:
+  # Disable built-in OpenSearch (use external) - dummy that passes health check
+  opensearch:
+    image: busybox
+    entrypoint: ["sh", "-c", "sleep infinity"]
+    healthcheck:
+      test: ["CMD", "true"]
+      interval: 5s
+      retries: 1
+
+  opensearch-dashboards:
+    entrypoint: ["echo", "disabled"]
+    restart: "no"
+
+  grafana:
+    entrypoint: ["echo", "disabled"]
+    restart: "no"
+
+  prometheus:
+    entrypoint: ["echo", "disabled"]
+    restart: "no"
+
+  # Override Data Prepper to use no-auth pipeline with metrics
+  data-prepper:
+    volumes:
+      - /data/service-map/
+      - ./src/dataprepper/pipelines-noauth.yaml:/usr/share/data-prepper/pipelines/pipelines.yaml
+      - ./src/dataprepper/data-prepper-config.yaml:/usr/share/data-prepper/config/data-prepper-config.yaml
+    command: /usr/share/data-prepper/bin/data-prepper
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Override otel-collector
+  otel-collector:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Jaeger - point to external OpenSearch
+  jaeger:
+    volumes:
+      - ./src/jaeger/config-noauth.yml:/etc/jaeger/config.yml
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
